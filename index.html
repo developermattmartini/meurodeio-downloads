@@ -24,7 +24,9 @@
 			-webkit-font-smoothing: antialiased;
 		}
 		.wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
-		header { padding: 72px 0 40px; text-align: center; }
+		/* header.wrap para vencer o padding da classe .wrap (senao o padding do
+		   topo nunca aplica e a logo cola no topo da pagina) */
+		header.wrap { padding: 56px 24px 40px; text-align: center; }
 		header img.logo { width: min(340px, 78vw); height: auto; }
 		.tagline {
 			margin-top: 20px;
