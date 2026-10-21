@@ -125,20 +125,14 @@
 		</div>
 	</section>
 
-	<section class="wrap" id="news-section" hidden>
-		<div class="card">
-			<h2>Novidades da versão <span id="news-version"></span></h2>
-			<div id="news-body" class="muted"></div>
-		</div>
-	</section>
-
 	<footer class="wrap">
 		Meu Rodeio
 	</footer>
 
 	<script>
-		// Busca a release mais recente (repo público, sem autenticação) para
-		// exibir versão, data e notas. Se falhar, a página segue sem essa parte.
+		// Busca a release mais recente (repo público, sem autenticação) só para
+		// exibir versão e data. As novidades NÃO são publicadas aqui de propósito
+		// (ficam dentro do aplicativo, em "Novidades"). Se falhar, segue o padrão.
 		fetch('https://api.github.com/repos/developermattmartini/meurodeio-downloads/releases/latest')
 			.then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
 			.then(function (rel) {
@@ -148,49 +142,8 @@
 					document.getElementById('version-chip').innerHTML =
 						'Versão atual: <strong>' + version + '</strong>' + (date ? ' · publicada em ' + date : '');
 				}
-				if (rel.body) {
-					document.getElementById('news-version').textContent = version;
-					document.getElementById('news-body').appendChild(renderNotes(rel.body));
-					document.getElementById('news-section').hidden = false;
-				}
 			})
 			.catch(function () { /* offline ou rate-limit: mantém o texto padrão */ });
-
-		// Renderização mínima das notas (Markdown do CHANGELOG): títulos "###"
-		// viram subtítulos, linhas "- " viram itens de lista, **negrito** vira <strong>.
-		function renderNotes(md) {
-			var frag = document.createDocumentFragment();
-			var list = null;
-			md.split(/\r?\n/).forEach(function (line) {
-				var t = line.trim();
-				if (!t) return;
-				if (t.indexOf('### ') === 0) {
-					list = null;
-					var h = document.createElement('h3');
-					h.textContent = t.slice(4);
-					frag.appendChild(h);
-				} else if (t.indexOf('- ') === 0) {
-					if (!list) { list = document.createElement('ul'); frag.appendChild(list); }
-					var li = document.createElement('li');
-					li.appendChild(renderInline(t.slice(2)));
-					list.appendChild(li);
-				}
-			});
-			return frag;
-		}
-		function renderInline(text) {
-			var frag = document.createDocumentFragment();
-			text.split(/\*\*/).forEach(function (part, i) {
-				if (i % 2 === 1) {
-					var b = document.createElement('strong');
-					b.textContent = part;
-					frag.appendChild(b);
-				} else {
-					frag.appendChild(document.createTextNode(part));
-				}
-			});
-			return frag;
-		}
 	</script>
 </body>
 </html>
